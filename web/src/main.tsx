@@ -5,7 +5,7 @@ import { Activity, ArrowRightLeft, Check, ChevronDown, CirclePlus, MessagesSquar
 import { mailProviders } from '../../server/mail-providers';
 import { MailboxAsk } from './MailboxAsk';
 import { AuthForm } from './AuthForm';
-import { Brand, MailArtwork } from './Brand';
+import { Brand, MailArtwork, RepositoryLink } from './Brand';
 import './style.css';
 import { MailTest } from './MailTest';
 import { AddMailbox, MailRegistration } from './MailRegistration';
@@ -51,11 +51,13 @@ function AccountControls({username, busy, loggingOut, logout}:{username:string; 
   return <div className="identity" ref={container}
     onBlur={e=>{if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);}}
     onKeyDown={e=>{if (open && e.key==='Escape') {setOpen(false);trigger.current?.focus();}}}>
+    <RepositoryLink placement="desktop"/>
     <span className="avatar desktop-avatar" aria-hidden="true"><UserRound size={16}/></span>
     <button type="button" className="account-trigger" aria-expanded={open} aria-controls="account-actions" ref={trigger}
       onClick={()=>setOpen(!open)}><span className="avatar" aria-hidden="true"><UserRound size={16}/></span>账户<ChevronDown size={13} aria-hidden="true"/></button>
     <div className="identity-actions" id="account-actions">
       <span className="username">{username}</span>
+      <RepositoryLink placement="menu"/>
       <button className="logout" onClick={logout} disabled={busy} aria-busy={loggingOut}><LogOut size={16}/>{loggingOut?'退出中…':'退出'}</button>
     </div>
   </div>;

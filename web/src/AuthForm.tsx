@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { RepositoryLink } from './Brand';
 import type { FormEvent } from 'react';
 import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail, UserRound } from 'lucide-react';
 
@@ -98,5 +99,6 @@ export function AuthForm({ post, onSignedIn, initialError }: {
     </form>
     <button type="button" className="auth-switch" disabled={busy !== null} onClick={switchMode}>
       {register ? '已有账号？去登录' : '没有账号？注册账号'}</button>
+    <RepositoryLink placement="login"/>
   </div>;
 }

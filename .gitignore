@@ -1,0 +1,17 @@
+/准备信息.md
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+.DS_Store
+/docs/
+
+# Local mail, backups and credentials
+*.eml
+*.mbox
+*.sql.gz
+*.pem
+*.key
+*.log
+__pycache__/

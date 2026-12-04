@@ -1,0 +1,110 @@
+x-runtime: &runtime
+  image: ${COMPOSE_PROJECT_NAME}-app:local
+  restart: unless-stopped
+  init: true
+  networks: [backend, outbound]
+  volumes:
+    - mysql-socket:/var/run/mysqld:ro
+  depends_on:
+    mysql:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+x-storage: &storage
+  MYSQL_SOCKET: /var/run/mysqld/mysqld.sock
+  MYSQL_DATABASE: ${MYSQL_DATABASE:-maildesk}
+  MYSQL_USER: ${MYSQL_USER:-maildesk}
+  MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Run npm run init:local}
+  REDIS_HOST: redis
+  MAILDESK_PRIVATE_EWS_URL: ${MAILDESK_PRIVATE_EWS_URL:-}
+  MAILDESK_GMAIL_SMTP_PROXY: ${MAILDESK_GMAIL_SMTP_PROXY:-}
+  DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+  DEEPSEEK_REQUESTS_PER_MINUTE: ${DEEPSEEK_REQUESTS_PER_MINUTE:-60}
+  DEEPSEEK_INTERACTIVE_RESERVE: ${DEEPSEEK_INTERACTIVE_RESERVE:-}
+  MAILDESK_CREDENTIAL_KEY: ${MAILDESK_CREDENTIAL_KEY:-}
+  MAILDESK_TEST_QQ_ADDRESS: ${MAILDESK_TEST_QQ_ADDRESS:-}
+  MAILDESK_TEST_QQ_CODE: ${MAILDESK_TEST_QQ_CODE:-}
+  MAILDESK_TEST_163_ADDRESS: ${MAILDESK_TEST_163_ADDRESS:-}
+  MAILDESK_TEST_163_CODE: ${MAILDESK_TEST_163_CODE:-}
+  MAILDESK_USER: ${MAILDESK_USER:-admin}
+
+services:
+  app:
+    <<: *runtime
+    build: .
+    environment:
+      <<: *storage
+      REGISTRATION_SMTP_HOST: ${REGISTRATION_SMTP_HOST:-}
+      REGISTRATION_SMTP_PORT: ${REGISTRATION_SMTP_PORT:-465}
+      REGISTRATION_SMTP_USER: ${REGISTRATION_SMTP_USER:-}
+      REGISTRATION_SMTP_PASSWORD: ${REGISTRATION_SMTP_PASSWORD:-}
+      REGISTRATION_SMTP_FROM: ${REGISTRATION_SMTP_FROM:-}
+      MAILDESK_SUMMARY_ENABLED: ${DEEPSEEK_API_KEY:+1}
+      DEEPSEEK_MODEL: ${DEEPSEEK_MODEL:-deepseek-flash}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      HOST: 0.0.0.0
+      PORT: 4180
+      MAILDESK_PASSWORD: ${MAILDESK_PASSWORD:?Run npm run init:local}
+    ports:
+      - "127.0.0.1:${MAILDESK_PORT:-4180}:4180"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4180/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 20s
+      timeout: 8s
+      retries: 3
+
+  worker:
+    <<: *runtime
+    pull_policy: never
+    environment:
+      <<: *storage
+      DEEPSEEK_MODEL: ${DEEPSEEK_MODEL:-deepseek-flash}
+    command: ["node", "dist/server/worker.js"]
+    healthcheck:
+      test: ["CMD", "node", "dist/server/worker.js", "--check"]
+      interval: 20s
+      timeout: 8s
+      retries: 3
+
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    networks: [backend]
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-maildesk}
+      MYSQL_USER: ${MYSQL_USER:-maildesk}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Run npm run init:local}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Run npm run init:local}
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - mysql-socket:/var/run/mysqld
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_PASSWORD\" mysql --protocol=TCP -h 127.0.0.1 -u \"$$MYSQL_USER\" \"$$MYSQL_DATABASE\" -e 'SELECT 1' >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    networks: [backend]
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+networks:
+  backend:
+    internal: true
+  outbound: {}
+
+volumes:
+  mysql-data: {}
+  mysql-socket: {}
+  redis-data: {}

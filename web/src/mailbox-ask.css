@@ -1,0 +1,23 @@
+.ask-page {max-width:900px}
+.ask-panel {display:grid;gap:1rem;min-width:0}
+.ask-panel>header,.ask-panel h1,.ask-turn>p {display:flex;align-items:center;gap:.55rem}
+.ask-panel>header {justify-content:space-between}
+.ask-panel h1 {margin:0;font-size:1.3rem}
+.ask-intro {padding:clamp(1.5rem,7vh,5rem) 0;text-align:center}
+.ask-intro p {font-size:1.27rem;margin-bottom:1rem}
+.ask-turn {scroll-margin-top:5rem;min-width:0;padding-block:.8rem;border-top:1px solid var(--border)}
+.ask-turn h2 {margin:0 0 .7rem;font-size:1rem;color:#d2cbff}
+.ask-answer {display:grid;gap:.65rem;line-height:1.6;min-width:0}
+.ask-answer details,.ask-answer small,.ask-scope {font-size:.85rem}
+.ask-scope,.ask-answer small {color:var(--muted);overflow-wrap:anywhere}
+.ask-answer summary {cursor:pointer;font-weight:600}
+.ask-table {overflow:auto}
+.ask-table table {width:100%;border-collapse:collapse}
+.ask-table td,.ask-table th {padding:.5rem;text-align:start;border-bottom:1px solid var(--border);vertical-align:top}
+.ask-table small,.ask-answer li small,.ask-table a {display:block}
+.ask-value {white-space:nowrap;font-variant-numeric:tabular-nums}
+.ask-panel .ask-citation {background:none;border:0;color:#c4baff;min-height:0;padding:0;text-align:start;font:inherit;text-decoration:underline}
+.ask-answer a {color:#c4baff}
+.ask-compose {position:sticky;bottom:8px;display:flex;gap:.5rem;align-items:end;background:#161e33;border:1px solid #666b86;border-radius:12px;padding:.6rem}
+.ask-compose textarea {flex:1;min-width:0;border:0;resize:vertical;padding:.4rem;color:inherit;background:transparent;font:inherit}
+.ask-original {overflow:auto}

@@ -1,0 +1,52 @@
+{
+  "name": "maildesk",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "init:local": "node scripts/init-local.mjs",
+    "check": "tsc -p server --noEmit && tsc -p web",
+    "build": "npm run check && tsc -p server && vite build web --outDir ../dist/web --emptyOutDir",
+    "start": "node --env-file-if-exists=.env dist/server/app.js",
+    "worker": "node --env-file-if-exists=.env dist/server/worker.js"
+  },
+  "dependencies": {
+    "@fastify/cookie": "11.1.5",
+    "@fastify/rate-limit": "11.3.0",
+    "@fastify/static": "11.0.0",
+    "@tiptap/core": "3.35.1",
+    "@tiptap/extension-table": "3.35.1",
+    "@tiptap/markdown": "3.35.1",
+    "@tiptap/starter-kit": "3.35.1",
+    "@xmldom/xmldom": "^0.9.12",
+    "bullmq": "5.81.6",
+    "fastify": "5.12.8",
+    "html-to-text": "10.0.1",
+    "imapflow": "2.12.2",
+    "ioredis": "5.11.1",
+    "ipaddr.js": "^2.5.0",
+    "lucide-react": "^0.468.0",
+    "mailparser": "3.15.0",
+    "mysql2": "3.26.0",
+    "nodemailer": "10.6.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-markdown": "10.1.0",
+    "remark-gfm": "4.0.1",
+    "sanitize-html": "2.18.2"
+  },
+  "devDependencies": {
+    "@types/html-to-text": "9.0.4",
+    "@types/mailparser": "3.9.0",
+    "@types/node": "24.19.4",
+    "@types/nodemailer": "8.0.2",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@types/sanitize-html": "2.16.2",
+    "typescript": "5.9.3",
+    "vite": "7.3.8"
+  }
+}

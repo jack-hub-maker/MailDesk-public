@@ -142,3 +142,7 @@ npm run build
 ```
 
 要检查自部署服务的运行状态，执行 `docker compose ps`。访问本机的 `/healthz` 可检查 Web 服务。
+
+## 许可证
+
+本项目采用 [MIT 许可证](LICENSE)。
